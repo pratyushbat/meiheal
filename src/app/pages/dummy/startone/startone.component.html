@@ -1,0 +1,20 @@
+<h1>star one Parent</h1>
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <starr-rating formControlName="rating" />
+  <starr-appinput label="Name" fieldName="name" [parentForm]="form" formControlName="name" />
+  <starr-appinput label="Email" fieldName="email" [parentForm]="form" formControlName="email" />
+  <starr-appinputpwd
+    label="Password"
+    fieldName="password"
+    [parentForm]="form"
+    formControlName="password"
+  />
+  <button
+    class="btn-primary bg-gray-900 text-white px-5 py-2.5 rounded-lg text-sm font-medium"
+    type="submit"
+    [disabled]="form.invalid"
+  >
+    Register
+  </button>
+</form>
+<pre class="output"> {{ form.getRawValue() | json }} </pre>

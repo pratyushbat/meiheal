@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr": "ng build && node dist/meihealth/server/server.mjs",
+    "serve:ssrd": "ng build --configuration development && node dist/meihealth/server/server.mjs",
     "serve:ssr:meihealth": "node dist/meihealth/server/server.mjs",
     "cf-typegen": "wrangler types",
     "postinstall": "npx puppeteer browsers install chrome"

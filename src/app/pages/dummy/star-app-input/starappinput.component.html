@@ -1,0 +1,24 @@
+<div class="mb-4">
+  <label [for]="label" class="flex">
+    <div class="pb-2 font-semibold pr-px">{{ label }}</div>
+    <div class="text-orange-500">*</div></label
+  >
+
+  <input
+    [id]="fieldName"
+    [name]="fieldName"
+    [value]="value()"
+    [disabled]="disabled()"
+    (blur)="onTouched()"
+    (input)="onChangged($event)"
+    type="text"
+    [placeholder]="fieldName"
+    class="required w-full h-10 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+    [ngClass]="{
+      'border-red-500 focus:ring-red-500': formField?.invalid && formField?.touched,
+      'border-gray-200': !formField?.invalid || !formField?.touched,
+    }"
+  />
+
+  <starr-fielderror [fieldName]="fieldName" [formField]="formField"></starr-fielderror>
+</div>

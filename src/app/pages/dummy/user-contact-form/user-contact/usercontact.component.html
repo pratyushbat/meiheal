@@ -1,0 +1,45 @@
+<!-- why form gave error -->
+<div [formGroup]="childForm" autocomplete="off">
+  <h4>Contact: {{ arrayIndex + 1 }}</h4>
+
+  <div class="form-row-outer-wrapper">
+    <div class="input-section">
+      <div class="form-row">
+        <label class="form-label" for="name">
+          Name
+          <span
+            *ngIf="nameField?.hasError('required') && nameField.dirty"
+            class="field-error validator-error"
+          >
+            Name is a required field.
+          </span>
+        </label>
+        <input class="form-element" type="text" name="name" id="name" formControlName="name" />
+      </div>
+
+      <div class="form-row">
+        <label class="form-label" for="email">
+          Email
+          <span
+            *ngIf="emailField?.hasError('required') && emailField.dirty"
+            class="field-error validator-error"
+          >
+            Email is a required field.
+          </span>
+        </label>
+        <input class="form-element" type="text" name="email" id="email" formControlName="email" />
+      </div>
+    </div>
+
+    <div class="action-panel">
+      <button
+        *ngIf="totalContacts > 1"
+        (click)="deletAtIndex(arrayIndex)"
+        class="button-danger"
+        type="button"
+      >
+        delete
+      </button>
+    </div>
+  </div>
+</div>

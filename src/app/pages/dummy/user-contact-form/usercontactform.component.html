@@ -1,0 +1,48 @@
+<form
+  class="form-wrapper"
+  autocomplete="off"
+  [formGroup]="userContactForm"
+  (ngSubmit)="submitUSerContactForm()"
+>
+  <h2>Contact form</h2>
+
+  <p>
+    Please add each of your contacts below. Once you are happy with data you have added, please
+    click submit.
+  </p>
+
+  <!--   <ul class="contacts-list">
+    <li class="contacts-list-item">
+      <user-contact *ngFor="let childForm of contacts?.controls" [childForm]="childForm">
+      </user-contact>
+    </li>
+  </ul> -->
+  <ul class="contacts-list">
+    @for (childForm of contacts.controls; track $index) {
+      <li class="contacts-list-item">
+        <app-user-contact
+          [childForm]="childForm"
+          [totalContacts]="contacts.length"
+          (deleteContactEvent)="deleteContact($event)"
+          [arrayIndex]="$index"
+        ></app-user-contact>
+        <!-- <user-contact [childForm]="childForm" /> -->
+      </li>
+    }
+  </ul>
+  <button
+    *ngIf="contacts.length < 3; else maxContactsElse"
+    (click)="addUserContactItem()"
+    class="text-button"
+    type="button"
+  >
+    Add another contact
+  </button>
+  <ng-template #maxContactsElse>
+    <span> 3 is max template contact</span>
+  </ng-template>
+
+  <div class="button-row">
+    <button class="button-success" type="submit" [disabled]="!userContactForm.valid">Submit</button>
+  </div>
+</form>

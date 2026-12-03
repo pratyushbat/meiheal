@@ -1,0 +1,9 @@
+<ng-container *ngIf="formField?.touched">
+  <!-- invalid && (touched || dirty) -->
+  <div *ngIf="formField?.hasError('required')" class="validator-error">
+    {{ fieldName }} is required
+  </div>
+  <div *ngIf="formField?.hasError('noErrorString')" class="validator-error">
+    Please enter a valid {{ fieldName }}
+  </div>
+</ng-container>

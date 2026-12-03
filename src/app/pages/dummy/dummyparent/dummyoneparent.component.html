@@ -1,0 +1,245 @@
+<div class="page">
+  <!-- Parent / child binding demo -->
+  <dummyone [(scount)]="counter" [(value)]="username" />
+  <div class="debug">
+    <p>--------Parent username: {{ username() }}</p>
+    <p>-----Parent count: {{ counter }}</p>
+  </div>
+
+  @let user = user$ | async;
+  @let isAdmin = user?.role === 'admin';
+
+  <!--
+  OLD WAY
+  <div *ngIf="user$ | async as user">
+    {{ user.name }}
+  </div>
+  -->
+  @if (user) {
+    <section class="welcome">
+      <h1>Welcome, {{ user.name }}</h1>
+      <p>Role: {{ isAdmin ? 'Administrator' : 'User' }}</p>
+
+      @let statusText = user.active ? 'Online' : 'Offline';
+      <span class="status" [class.is-online]="user.active">Status: {{ statusText }} </span>
+    </section>
+  }
+  <h1>--------------form beginning</h1>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form">
+    <!-- Account -->
+    <section class="panel">
+      <h2>Account</h2>
+
+      <div class="section">
+        <label>Name</label>
+        <input formControlName="name" />
+      </div>
+
+      <div class="section">
+        <label>User Type</label>
+        <div class="radio-group">
+          <label><input type="radio" formControlName="userType" value="local" /> Local</label>
+          <label
+            ><input type="radio" formControlName="userType" value="foreigner" /> Foreigner</label
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic section -->
+    <section class="panel">
+      <div formArrayName="dynamicSection">
+        @switch (form.value.userType) {
+          @case ('local') {
+            <localform (formReady)="onChildFormReady($event)" />
+          }
+          @case ('foreigner') {
+            <foreignform (formReady)="onChildFormReady($event)"></foreignform>
+          }
+        }
+      </div>
+
+      <hr />
+
+      <div formArrayName="additionalInfo">
+        @for (group of additionalInfo.controls; track group; let i = $index) {
+          <div [formGroupName]="i" class="dynamic-panel">
+            @if (form.value.userType === 'local') {
+              <h4>Local Resident Info</h4>
+              <div class="field">
+                <label>Resident Registration No.</label>
+                <input formControlName="residentId" placeholder="000000-0000000" />
+                @if (group.get('residentId')?.invalid && group.get('residentId')?.touched) {
+                  <small class="error">Valid ID is required.</small>
+                }
+              </div>
+            } @else {
+              <h4>Foreigner Visa Info</h4>
+              <div class="field">
+                <label>Passport Number</label>
+                <input formControlName="passportNum" placeholder="M12345678" />
+                @if (group.get('passportNum')?.invalid && group.get('passportNum')?.touched) {
+                  <small class="error">Passport is required.</small>
+                }
+              </div>
+              <div class="field">
+                <label>Nationality</label>
+                <input formControlName="nationality" placeholder="e.g. USA" />
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Phones and skills -->
+    <section class="panel">
+      <h2>Phones</h2>
+      <div formArrayName="phones" class="repeat-list">
+        @for (c of phones.controls; track c; let i = $index) {
+          <div class="repeat-row">
+            <input [formControlName]="i" />
+            <button type="button" class="btn-ghost" (click)="removePhone(i)">Remove</button>
+            @if (c.invalid && c.touched) {
+              <small class="error">Invalid phone</small>
+            }
+          </div>
+        }
+      </div>
+      <button type="button" class="btn-secondary" (click)="addPhone()">Add phone</button>
+
+      <h2 class="sub">Skills</h2>
+      <div formArrayName="skills" class="repeat-list">
+        @for (skill of skills.controls; track skill; let i = $index) {
+          <div class="repeat-row" [formGroupName]="i">
+            <input [formControlName]="'name'" />
+            <input [formControlName]="'year'" />
+            <button type="button" class="btn-ghost" (click)="removeSkills(i)">Remove Skill</button>
+            @if (skill.invalid && skill.touched) {
+              <small class="error">Invalid skill</small>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Items -->
+    <section class="panel">
+      <h3>Items</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody formArrayName="items">
+            @for (row of items.controls; track row; let i = $index) {
+              <tr [formGroupName]="i">
+                <td class="num">{{ i + 1 }}</td>
+
+                <td>
+                  <input formControlName="name" placeholder="Item name" />
+                  @if (row.controls.name.touched && row.controls.name.hasError('required')) {
+                    <small class="error">Required</small>
+                  }
+                </td>
+
+                <td>
+                  <input type="number" formControlName="qty" />
+                  @if (row.controls.qty.touched && row.controls.qty.invalid) {
+                    <small class="error">Min 1</small>
+                  }
+                </td>
+
+                <td>
+                  <input type="number" formControlName="price" />
+                  @if (row.controls.price.touched && row.controls.price.hasError('min')) {
+                    <small class="error">Cannot be negative</small>
+                  }
+                </td>
+
+                <td class="num total">{{ rowTotal(i) | number: '1.2-2' }}</td>
+
+                <td>
+                  <button
+                    type="button"
+                    class="btn-ghost"
+                    (click)="removeItem(i)"
+                    [disabled]="items.length === 1"
+                  >
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <button type="button" class="btn-secondary" (click)="addItem()">+ Add item</button>
+    </section>
+
+    <!-- Roles -->
+    <fieldset class="panel" formArrayName="roles">
+      <legend>Roles</legend>
+
+      <div class="chips">
+        @for (c of roles.controls; track options[$index].id; let i = $index) {
+          <label>
+            <input type="checkbox" [formControlName]="i" />
+            {{ options[i].label }}
+          </label>
+        }
+      </div>
+
+      @if (roles.touched && roles.hasError('minSelected')) {
+        <p class="error" role="alert">Select at least one role.</p>
+      }
+    </fieldset>
+    <div formArrayName="orders">
+      @for (o of orders.controls; track o; let i = $index) {
+        <div [formGroupName]="i" class="order">
+          <h4>Order {{ i + 1 }}</h4>
+
+          <div formArrayName="items1">
+            @for (it of items1(i).controls; track it; let j = $index) {
+              <div class="item">
+                <input [formControlName]="j" placeholder="Item name" />
+                <button type="button" (click)="removeItem1(i, j)">Remove item</button>
+
+                @if (it.invalid && it.touched) {
+                  <small class="error">Item is required</small>
+                }
+              </div>
+            }
+          </div>
+
+          <button type="button" (click)="addItem1(i)">+ Add item</button>
+          <button type="button" (click)="removeOrder(i)">Remove order</button>
+        </div>
+      }
+    </div>
+
+    <button type="button" (click)="addOrder()">+ Add order</button>
+
+    <div class="actions">
+      <button
+        class="btn-primary bg-gray-900 text-white px-5 py-2.5 rounded-lg text-sm font-medium"
+        type="submit"
+        [disabled]="form.invalid"
+      >
+        Register
+      </button>
+    </div>
+  </form>
+  <h1>form ends----------------</h1>
+  <pre class="output"> {{ form.getRawValue() | json }} </pre>
+</div>

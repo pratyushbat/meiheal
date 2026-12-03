@@ -1,5 +1,5 @@
-import { afterNextRender, ChangeDetectorRef, Component, ElementRef, Inject, inject, Injector, OnDestroy, OnInit, PLATFORM_ID, signal, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroupDirective, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { afterNextRender, ChangeDetectorRef, Component, effect, ElementRef, EventEmitter, Inject, inject, Injector, model, OnDestroy, OnInit, Output, PLATFORM_ID, signal, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { isPlatformBrowser } from '@angular/common';
 import { Meta } from '@angular/platform-browser';
@@ -7,6 +7,9 @@ import { LucideAngularModule } from 'lucide-angular';
 import { DietService } from '../../../services/diet.service';
 import { SeoService } from '../../../services/seo.service';
 import { ToastService } from '../../../services/toastr.service';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, debounceTime, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 declare let gtag: Function;
 
 @Component({
@@ -17,6 +20,38 @@ declare let gtag: Function;
   imports: [ReactiveFormsModule, LucideAngularModule]
 })
 export class DummyOneComponent implements OnInit, OnDestroy {
+
+
+
+  scount = model(0);
+  http = inject(HttpClient);
+  value = model('');
+  search$ = toObservable(this.value);
+  users = toSignal(
+    this.search$.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      tap(term => console.log('Searching:', term)),
+      switchMap(term => {
+        //   console.log('Calling API:', term);
+        //   return this.http.get<any[]>(`/api/users?q=${term}`).pipe(
+        //     catchError(error => {
+        //       console.error('API Error:', error);
+        //       return of([]);
+        //     })
+        //   );
+
+        //or
+        return of([]);
+      }
+      )
+    ),
+    { initialValue: [] }
+  );
+
+  name = signal("dummy One child");
+
+
   /*   private destroy$ = new Subject<void>(); */
   private toast = inject(ToastService);
   @ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
@@ -29,11 +64,34 @@ export class DummyOneComponent implements OnInit, OnDestroy {
   }
 
   private cdr = inject(ChangeDetectorRef);
-  constructor(private fb: FormBuilder,
+
+
+
+  private fb = inject(FormBuilder);
+
+  // 1. Manage internal form group independently
+  form: FormGroup = this.fb.group({
+    residentId: ['', [Validators.required, Validators.pattern(/^\d{6}-\d{7}$/)]]
+  });
+  // 2. Emit the form instance to the parent
+  @Output() formReady = new EventEmitter<FormGroup>();
+  constructor(
     private seoService: SeoService,
     private _dietService: DietService,
     private meta: Meta,
     @Inject(PLATFORM_ID) private platformId: Object) {
+
+
+
+    this.search$.subscribe(value => {
+      console.log('Emitted:', value);
+    });
+
+    effect(() => {
+      console.log('Signal:', this.value());
+    });
+
+
     this.contactUsForm = this.fb.group({
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
@@ -46,6 +104,10 @@ export class DummyOneComponent implements OnInit, OnDestroy {
 
 
   ngOnInit(): void {
+
+    this.formReady.emit(this.form);
+
+
     setTimeout(() => {
 
       this.count = 10;

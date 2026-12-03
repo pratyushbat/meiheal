@@ -10,3 +10,17 @@
     <div class="box" #box>{{ item }}</div>
   }
 </div>
+
+<h2>child count</h2>
+<button (click)="scount.set(scount() + 1)">Count: {{ scount() }}</button>
+<input [value]="value()" (input)="value.set($any($event.target).value)" />
+<div [formGroup]="form" class="panel">
+  <h4>🇰🇷 Local Resident Info</h4>
+  <div class="field">
+    <label>Resident Registration No.</label>
+    <input formControlName="residentId" placeholder="000000-0000000" />
+    @if (form.get('residentId')?.invalid && form.get('residentId')?.touched) {
+      <small class="error">Invalid ID format.</small>
+    }
+  </div>
+</div>

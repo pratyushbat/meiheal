@@ -1,0 +1,12 @@
+startOne
+@for (s of [1, 2, 3, 4, 5]; track s) {
+  <button
+    type="button"
+    [disabled]="disabled()"
+    [class.filled]="s <= value()"
+    (click)="select(s)"
+    (blur)="onTouched()"
+  >
+    ★
+  </button>
+}

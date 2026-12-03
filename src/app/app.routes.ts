@@ -1,3 +1,4 @@
+import { DummyParentComponent } from './pages/dummy/dummyparent/dummyoneparent.component';
 import { Routes } from '@angular/router';
 import { anonGuard } from './guards/anon-guard';
 import { authGuard } from './guards/auth.guard';
@@ -8,6 +9,9 @@ import { productDetailResolver } from './pages/storefront/product-detail-resolve
 export const routes: Routes = [
     { path: '', component: LandingPageComponent, resolve: { productList: productListResolver } },
     { path: 'terms', loadComponent: () => import('./pages/terms/terms.component').then(m => m.TermsComponent) },
+    { path: 'dummy', loadComponent: () => import('./pages/dummy/dummyparent/dummyoneparent.component').then(m => m.DummyParentComponent) },
+    { path: 'starone', loadComponent: () => import('./pages/dummy/startone/startone.component').then(m => m.StarOnePComponent) },
+    { path: 'user', loadComponent: () => import('./pages/dummy/user-contact-form/user-contact-form-parent/usercontactformparent.component').then(m => m.UserContactFormParentComponent) },
     { path: 'privacy-policy', loadComponent: () => import('./pages/privacy-policy/privacy-policy.component').then(m => m.PrivacypolicyComponent) },
     { path: 'payment-success/:id', loadComponent: () => import('./pages/order-summary/order-summary.component').then(m => m.OrderSummaryComponent) },
     { path: 'payment-failure', loadComponent: () => import('./pages/payments/payment-failiure/payment-failiure.component').then(m => m.PaymentFailiureComponent) },
@@ -33,6 +37,7 @@ export const routes: Routes = [
 
     {
         path: 'dashboard',
+        // providers can be used here fr route level
         loadComponent: () => import('./pages/dashboard/dashboard-layout/dashboard-layout.component').then(m => m.DashboardLayoutComponent),
         canActivate: [authGuard],
         children: [

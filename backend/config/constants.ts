@@ -10,3 +10,5 @@ export const ACCESS_TOKEN_EXPIRY = 15 * SECONDS_PER_MINUTES * MILLISECONDS_PER_S
 export const REFRESH_TOKEN_EXPIRY = DAYS_PER_WEEK * HOURS_PER_DAY * MINUTES_PER_HOUR * SECONDS_PER_MINUTES * MILLISECONDS_PER_SECOND;
 export const OAUTH_EXCHNGE_EXPIRY = 10 * SECONDS_PER_MINUTES * MILLISECONDS_PER_SECOND;
 export const API_URL = new InjectionToken<string>('API_URL');
+export const UPID = new InjectionToken<string>('UPID');
+export const APP_CONFIG = new InjectionToken<string>('APP_CONFIG');

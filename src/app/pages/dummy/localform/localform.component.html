@@ -1,0 +1,11 @@
+<h2>--------local form component</h2>
+<div [formGroup]="form" class="panel">
+  <h4>🇰🇷 Local Resident Info</h4>
+  <div class="field">
+    <label>Local Resident Registration No.</label>
+    <input formControlName="residentId" placeholder="000000-0000000" />
+    @if (form.get('residentId')?.invalid && form.get('residentId')?.touched) {
+      <small class="error">Invalid ID format.</small>
+    }
+  </div>
+</div>
